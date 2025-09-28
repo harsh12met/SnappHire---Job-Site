@@ -1,0 +1,81 @@
+import React, { useContext, useEffect } from "react";
+import "./App.css";
+import { Context } from "./main";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import Login from "./components/Auth/Login";
+import Register from "./components/Auth/Register";
+import RegisterTeacher from './components/Auth/RegisterTeacher';
+import { Toaster } from "react-hot-toast";
+import axios from "axios";
+import Navbar from "./components/Layout/Navbar";
+import Footer from "./components/Layout/Footer";
+import Home from "./components/Home/Home";
+import Jobs from "./components/Job/Jobs";
+import JobDetails from "./components/Job/JobDetails";
+import Application from "./components/Application/Application";
+import MyApplications from "./components/Application/MyApplications";
+import PostJob from "./components/Job/PostJob";
+import NotFound from "./components/NotFound/NotFound";
+import MyJobs from "./components/Job/MyJobs";
+import TeacherInvite from "./components/Invite/TeacherInvite";
+import ProfilePage from "./components/Layout/ProfilePage";
+import StudentApplication from "./components/Application/StudentApplication";
+import StudentProfile from "./components/Layout/StudentProfile";
+import ExternalJobs from "./components/Job/ExternalJobs";
+import ResumeAnalyzer from "./components/Resume/ResumeAnalyzer";
+import MockInterviewBot from "./components/Interview/MockInterviewBot";
+
+const App = () => {
+  const { isAuthorized, setIsAuthorized, setUser } = useContext(Context);
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await axios.get(
+          `${import.meta.env.VITE_API_URL}/api/v1/user/getuser`,
+          { withCredentials: true },
+          {
+            withCredentials: true,
+          }
+        );
+        setUser(response.data.user);
+        setIsAuthorized(true);
+      } catch (error) {
+        setIsAuthorized(false);
+      }
+    };
+    fetchUser();
+  }, [isAuthorized]);
+
+  return (
+    <>
+      <Router>
+        <Navbar />
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register/student" element={<Register />} />
+          <Route path="/register/teacher" element={<RegisterTeacher />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/job/getall" element={<Jobs />} />
+          <Route path="/job/external" element={<ExternalJobs />} />
+          <Route path="/job/:id" element={<JobDetails />} />
+          <Route path="/application/:id" element={<Application />} />
+          <Route path="/applications/me" element={<StudentApplication />} />
+          <Route path="/mock-interview" element={<MockInterviewBot />} />
+          <Route path="/resume/analyzer" element={<ResumeAnalyzer />} />
+          <Route path="/applications/jobs/:ID" element={<MyApplications />} />
+          <Route path="/job/post" element={<PostJob />} />
+          <Route path="/job/me" element={<MyJobs />} />
+          <Route path="/invite/student" element={<TeacherInvite />} />
+          <Route path="*" element={<NotFound />} />
+          <Route path="/profile/student" element={<ProfilePage />} />
+          <Route path="/student/:id" element={<StudentProfile/>} />
+
+        </Routes>
+        <Footer />
+        <Toaster />
+      </Router>
+    </>
+  );
+};
+
+export default App;
